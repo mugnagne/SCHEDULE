@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrono-Patient | Neo-Brutalism</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neo-bg': '#FFFDF5',
+                        'neo-ink': '#000000',
+                        'neo-red': '#FF6B6B',
+                        'neo-yellow': '#FFD93D',
+                        'neo-violet': '#C4B5FD',
+                    },
+                    fontFamily: {
+                        'space': ['"Space Grotesk"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neo-sm': '4px 4px 0px 0px #000',
+                        'neo-md': '8px 8px 0px 0px #000',
+                        'neo-lg': '12px 12px 0px 0px #000',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Space Grotesk', sans-serif; }
+        
+        /* Neo-Brutalist Textures & Utilities */
+        .bg-halftone {
+            background-color: #FFFDF5;
+            background-image: radial-gradient(#000 1.5px, transparent 1.5px);
+            background-size: 20px 20px;
+        }
+        
+        .text-stroke {
+            -webkit-text-stroke: 2px black;
+            color: transparent;
+        }
+
+        /* Mechanical Interactions */
+        .btn-push {
+            transition: all 0.1s ease-linear;
+        }
+        .btn-push:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px 0px #000 !important;
+        }
+
+        /* Hide Number Input Arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: #FFFDF5; border-left: 4px solid black; }
+        ::-webkit-scrollbar-thumb { background: #FF6B6B; border: 4px solid black; border-right: none; }
+    </style>
+</head>
+<body class="bg-halftone text-neo-ink min-h-screen pb-20 selection:bg-neo-yellow selection:text-neo-ink">
+
+    <div class="w-full bg-neo-yellow border-b-4 border-neo-ink overflow-hidden py-2 shadow-neo-sm relative z-20">
+        <div id="marquee-container" class="whitespace-nowrap animate-[marquee_20s_linear_infinite] font-black uppercase tracking-widest text-sm flex gap-10">
+            </div>
+    </div>
+
+    <div class="container mx-auto max-w-7xl px-4 py-12">
+        
+        <header class="mb-16 relative">
+            <h1 class="text-6xl md:text-8xl font-black uppercase tracking-tighter leading-none mb-4 relative z-10">
+                <span class="text-stroke">WORKLOAD</span><br>
+                <span class="bg-neo-red text-white px-2 border-4 border-neo-ink shadow-neo-md inline-block -rotate-1">MODEL</span>
+            </h1>
+            <div class="absolute top-0 right-0 md:right-20 rotate-6 bg-neo-violet border-4 border-neo-ink p-4 shadow-neo-md z-0">
+                <p class="font-bold text-xl uppercase">Moy. Annuelle</p>
+                <p class="text-5xl font-black" id="avg-hours">-- h</p>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <div class="lg:col-span-7 flex flex-col gap-8">
+                
+                <div class="bg-neo-violet border-4 border-neo-ink shadow-neo-md p-6 relative mt-4">
+                    <div class="absolute -top-4 -left-4 bg-neo-yellow border-4 border-neo-ink px-3 py-1 font-black shadow-neo-sm -rotate-2 uppercase tracking-widest text-sm">
+                        Paramètres
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row gap-4 items-end">
+                        <div class="flex-1 w-full">
+                            <label class="block font-black uppercase text-sm mb-2 tracking-widest">Nouveaux / sem</label>
+                            <input type="number" id="input-new" value="6" step="1" min="0" class="w-full h-14 bg-white border-4 border-neo-ink px-4 font-black text-2xl focus-visible:bg-neo-yellow focus-visible:shadow-[4px_4px_0px_0px_#000] focus-visible:outline-none transition-all">
+                        </div>
+            
+                        <div class="flex-1 w-full">
+                            <label class="block font-black uppercase text-sm mb-2 tracking-widest">Arrêts / sem</label>
+                            <input type="number" id="input-drop" value="0.9" step="0.1" min="0" class="w-full h-14 bg-white border-4 border-neo-ink px-4 font-black text-2xl focus-visible:bg-neo-yellow focus-visible:shadow-[4px_4px_0px_0px_#000] focus-visible:outline-none transition-all">
+                        </div>
+                        
+                        <button id="btn-recalc" class="h-14 bg-neo-ink text-white border-4 border-neo-ink px-8 font-black uppercase hover:bg-neo-red transition-colors btn-push w-full md:w-auto">
+                            Simuler
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white border-4 border-neo-ink shadow-neo-lg p-6 relative">
+                    <div class="absolute -top-6 -right-6 bg-white border-4 border-neo-ink rounded-full w-20 h-20 flex items-center justify-center shadow-neo-sm rotate-12 z-10">
+                        <span class="font-black text-center leading-tight">52<br>SEM</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-4">
+                        <h2 class="text-4xl font-black uppercase">TIMELINE</h2>
+                        <div class="flex flex-wrap gap-4 text-xs font-bold uppercase tracking-widest">
+                            <div class="flex items-center gap-1"><div class="w-4 h-4 bg-neo-violet border-2 border-neo-ink"></div> < 15h</div>
+                            <div class="flex items-center gap-1"><div class="w-4 h-4 bg-white border-2 border-neo-ink"></div> 15-30h</div>
+                            <div class="flex items-center gap-1"><div class="w-4 h-4 bg-neo-yellow border-2 border-neo-ink"></div> 30-40h</div>
+                            <div class="flex items-center gap-1"><div class="w-4 h-4 bg-neo-red border-2 border-neo-ink"></div> > 40h</div>
+                        </div>
+                    </div>
+
+                    <div id="year-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3">
+                        </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 sticky top-8">
+                <div id="inspector-card" class="bg-neo-bg border-4 border-neo-ink shadow-neo-lg flex flex-col relative transition-transform duration-200 hover:-translate-y-2 hover:shadow-[16px_16px_0px_0px_#000]">
+                    
+                    <div class="bg-neo-ink text-white p-4 border-b-4 border-neo-ink flex justify-between items-center">
+                        <h3 class="text-3xl font-black uppercase tracking-tight" id="insp-title">SÉLECTIONNE<br>UNE SEMAINE</h3>
+                        <div class="bg-white text-neo-ink font-bold px-3 py-1 border-4 border-neo-ink rotate-3" id="insp-patients">
+                            0 PATIENTS
+                        </div>
+                    </div>
+
+                    <div class="p-6 border-b-4 border-neo-ink bg-white flex justify-between items-center">
+                        <span class="font-bold text-2xl uppercase">Total :</span>
+                        <span class="text-5xl font-black" id="insp-total">0.0h</span>
+                    </div>
+
+                    <div class="p-6 bg-neo-bg flex-grow">
+                        <h4 class="font-bold text-lg uppercase mb-4 border-b-2 border-neo-ink pb-2">Répartition des tâches</h4>
+                        <ul id="insp-breakdown" class="space-y-3 font-bold text-sm uppercase">
+                            <li class="opacity-50 italic">Clique sur une case pour voir le détail.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- CONSTANTS & STATE ---
+        const WEEKS_IN_YEAR = 52;
+        const FIXED_MINS = 120; // 2h conf
+        
+        // Milestones
+        const MONTH_4_WEEK = 17;
+        const MONTH_6_WEEK = 26;
+        const MONTH_9_WEEK = 39;
+
+        // Dynamic State Variables
+        let patientsPerWeek = 6;
+        let attritionPerWeek = 0.9;
+        
+        let weeksData = [];
+        let selectedBtn = null;
+        let currentSelectedWeekIndex = 21; // Default to week 22 (index 21)
+
+        // Calculate time spent for ONE patient at their k-th week in the program
+        function getPatientMins(k) {
+            let breakdown = { startup: 0, restitution: 0, endOfPhase: 0, biweekly: 0, month4: 0, month6: 0, month9: 0 };
+            let mins = 0;
+
+            if (k === 0) { mins += 60; breakdown.startup += 60; }
+            if (k === 1) { mins += 30; breakdown.restitution += 30; }
+            if (k === 4) { mins += 30; breakdown.endOfPhase += 30; }
+            if (k >= 5 && k <= MONTH_9_WEEK && (k - 5) % 2 === 0) { mins += 30; breakdown.biweekly += 30; } // 30min bi-hebdo
+            if (k === MONTH_4_WEEK) { mins += 45; breakdown.month4 += 45; }
+            if (k === MONTH_6_WEEK) { mins += 30; breakdown.month6 += 30; }
+            if (k === MONTH_9_WEEK) { mins += 60; breakdown.month9 += 60; }
+
+            return { mins, breakdown };
+        }
+
+        // --- CORE ENGINE ---
+        function runSimulation() {
+            weeksData = [];
+            let totalYearMins = 0;
+            let cohortSizes = []; 
+
+            for (let w = 0; w < WEEKS_IN_YEAR; w++) {
+                // Ajout de la nouvelle cohorte
+                cohortSizes.push(patientsPerWeek);
+
+                let weekTotalMins = FIXED_MINS;
+                let weekBreakdown = {
+                    fixed: FIXED_MINS, startup: 0, restitution: 0, endOfPhase: 0, 
+                    biweekly: 0, month4: 0, month6: 0, month9: 0
+                };
+                let activePatients = 0;
+                let activeCohortsCount = 0; // On ne comptera que les cohortes non-terminées
+
+                // Traitement des cohortes
+                for (let startWeek = 0; startWeek <= w; startWeek++) {
+                    let k = w - startWeek; // Âge de la cohorte
+                    let currentCohortSize = cohortSizes[startWeek];
+                    
+                    // Si la cohorte n'a pas encore dépassé les 9 mois (Semaine 39)
+                    if (k <= MONTH_9_WEEK) {
+                        activePatients += currentCohortSize;
+                        activeCohortsCount++;
+                        
+                        let cohortData = getPatientMins(k);
+                        weekTotalMins += cohortData.mins * currentCohortSize;
+                        
+                        for (let key in cohortData.breakdown) {
+                            weekBreakdown[key] += cohortData.breakdown[key] * currentCohortSize;
+                        }
+                    } else {
+                        // FIN NATURELLE : Au-delà de 9 mois, on vide la cohorte, le suivi est terminé
+                        cohortSizes[startWeek] = 0;
+                    }
+                }
+                
+                weeksData.push({
+                    week: w + 1,
+                    totalHours: (weekTotalMins / 60).toFixed(1),
+                    breakdown: weekBreakdown,
+                    activePatients: activePatients.toFixed(1) // Maintenant, ce chiffre sera 100% exact !
+                });
+                totalYearMins += weekTotalMins;
+
+                // Application de l'attrition prématurée (-0.9) UNIQUEMENT sur les cohortes actives
+                let dropPerCohort = activeCohortsCount > 0 ? attritionPerWeek / activeCohortsCount : 0;
+                for (let startWeek = 0; startWeek <= w; startWeek++) {
+                    let k = w - startWeek;
+                    // On ne retire des gens qu'aux cohortes qui sont encore là
+                    if (k <= MONTH_9_WEEK && cohortSizes[startWeek] > 0) {
+                        cohortSizes[startWeek] = Math.max(0, cohortSizes[startWeek] - dropPerCohort);
+                    }
+                }
+            }
+
+            // Update Global Average
+            const averageHours = ((totalYearMins / 60) / WEEKS_IN_YEAR).toFixed(1);
+            document.getElementById('avg-hours').innerText = averageHours + ' h';
+
+            // Re-render UI
+            renderGrid();
+            updateMarquee();
+            
+            // Re-select previously selected week, or default
+            const btns = document.getElementById('year-grid').querySelectorAll('button');
+            if (btns[currentSelectedWeekIndex]) {
+                btns[currentSelectedWeekIndex].click();
+            } else if (btns[0]) {
+                btns[0].click();
+            }
+        }
+
+        // --- UI RENDERING ---
+        function getColorClass(hours) {
+            if (hours < 15) return 'bg-neo-violet text-neo-ink';
+            if (hours < 30) return 'bg-white text-neo-ink';
+            if (hours < 40) return 'bg-neo-yellow text-neo-ink';
+            return 'bg-neo-red text-white';
+        }
+
+        function renderGrid() {
+            const gridContainer = document.getElementById('year-grid');
+            gridContainer.innerHTML = ''; // Clear previous
+
+            weeksData.forEach((data, index) => {
+                const btn = document.createElement('button');
+                const colorClass = getColorClass(data.totalHours);
+                
+                // Add marker for "Current Week" (5 months = ~22 weeks)
+                const isCurrent = index === 21; 
+                
+                btn.className = `${colorClass} btn-push border-4 border-neo-ink h-12 w-full font-black text-lg shadow-neo-sm relative flex items-center justify-center`;
+                btn.innerHTML = `S${data.week}`;
+                
+                if (isCurrent) {
+                    btn.innerHTML += `<div class="absolute -top-3 -right-3 w-4 h-4 bg-neo-ink rounded-full border-2 border-white animate-ping"></div>
+                                      <div class="absolute -top-3 -right-3 w-4 h-4 bg-neo-ink rounded-full border-2 border-white"></div>`;
+                }
+
+                btn.onclick = () => {
+                    currentSelectedWeekIndex = index; // Save state
+                    selectWeek(data, btn);
+                };
+                gridContainer.appendChild(btn);
+            });
+        }
+
+        function selectWeek(data, btnElement) {
+            // Visual reset
+            if (selectedBtn) {
+                selectedBtn.classList.remove('ring-4', 'ring-offset-4', 'ring-neo-ink', 'scale-110', 'z-10');
+            }
+            selectedBtn = btnElement;
+            selectedBtn.classList.add('ring-4', 'ring-offset-4', 'ring-neo-ink', 'scale-110', 'z-10');
+
+            // Update Inspector
+            document.getElementById('insp-title').innerHTML = `SEMAINE ${data.week}`;
+            document.getElementById('insp-patients').innerText = `${data.activePatients} PATIENTS`;
+            document.getElementById('insp-total').innerText = `${data.totalHours}h`;
+
+            // Helper to format hours
+            const fmt = (mins) => {
+                const h = Math.floor(mins / 60);
+                const m = Math.round(mins % 60);
+                if (h === 0) return `${m}m`;
+                if (m === 0) return `${h}h`;
+                return `${h}h${m}`;
+            };
+
+            const bd = data.breakdown;
+            const labels = [
+                { key: 'fixed', label: 'Conférences (Fixe)', color: 'bg-neo-ink text-white' },
+                { key: 'startup', label: 'Démarrages (1h)', color: 'bg-neo-red text-white' },
+                { key: 'restitution', label: 'Restitutions (30m)', color: 'bg-neo-yellow text-neo-ink' },
+                { key: 'endOfPhase', label: 'Fins de phase (30m)', color: 'bg-neo-yellow text-neo-ink' },
+                { key: 'biweekly', label: 'Suivi bi-mensuel (30m)', color: 'bg-neo-violet text-neo-ink' },
+                { key: 'month4', label: 'Entretiens M4 (45m)', color: 'bg-white text-neo-ink' },
+                { key: 'month6', label: 'Entretiens M6 (30m)', color: 'bg-white text-neo-ink' },
+                { key: 'month9', label: 'Entretiens M9 (1h)', color: 'bg-white text-neo-ink' },
+            ];
+
+            let listHtml = '';
+            labels.forEach(item => {
+                if (bd[item.key] > 0) {
+                    listHtml += `
+                    <li class="flex justify-between items-center border-b-4 border-neo-ink pb-2 mt-2">
+                        <span class="flex items-center gap-2">
+                            <span class="w-3 h-3 border-2 border-neo-ink ${item.color.split(' ')[0]} block"></span>
+                            ${item.label}
+                        </span>
+                        <span class="font-black text-lg bg-white border-2 border-neo-ink px-2 shadow-[2px_2px_0px_0px_#000] rotate-1">
+                            ${fmt(bd[item.key])}
+                        </span>
+                    </li>`;
+                }
+            });
+
+            document.getElementById('insp-breakdown').innerHTML = listHtml;
+        }
+
+        function updateMarquee() {
+            const chunk = `<span>+${patientsPerWeek} NOUVEAUX / SEM</span><span>•</span><span>-${attritionPerWeek} ARRÊTS / SEM</span><span>•</span><span>SUIVI BI-MENS. 30 MIN</span><span>•</span>`;
+            // Repeat 4 times to ensure it fills the screen during animation
+            document.getElementById('marquee-container').innerHTML = chunk.repeat(4);
+        }
+
+        // --- EVENT LISTENERS ---
+        document.getElementById('btn-recalc').addEventListener('click', () => {
+            // Get values from inputs, fallback to 0 if empty
+            patientsPerWeek = parseFloat(document.getElementById('input-new').value) || 0;
+            attritionPerWeek = parseFloat(document.getElementById('input-drop').value) || 0;
+            
+            runSimulation();
+        });
+
+        // CSS fix for Marquee animation in Tailwind CDN
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes marquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+        `;
+        document.head.appendChild(style);
+
+        // --- INIT ---
+        runSimulation();
+
+    </script>
+</body>
+</html>
